@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro de Licencia</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --card-border: #d4dce8;
+      --fg: #1a2740;
+      --muted: #5e6e84;
+      --accent: #1a6dd4;
+      --accent-hover: #1558b0;
+      --accent-glow: rgba(26, 109, 212, 0.1);
+      --input-bg: #f5f8fb;
+      --input-border: #c8d3e0;
+      --input-focus: #1a6dd4;
+      --danger: #d4363c;
+      --radius: 10px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -25%; right: -15%;
+      width: 55%; height: 55%;
+      background: radial-gradient(circle, rgba(26, 109, 212, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+      animation: drift 14s ease-in-out infinite alternate;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -20%; left: -10%;
+      width: 50%; height: 50%;
+      background: radial-gradient(circle, rgba(26, 109, 212, 0.05) 0%, transparent 70%);
+      pointer-events: none;
+      animation: drift 18s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes drift {
+      0%   { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, -20px) scale(1.08); }
+    }
+
+    .form-card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 40px 36px 36px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow:
+        0 2px 8px rgba(26, 39, 64, 0.06),
+        0 8px 32px rgba(26, 39, 64, 0.08);
+      animation: cardIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+      margin: 32px 0;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .form-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 32px; right: 32px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), #4a9af5, var(--accent));
+      border-radius: 0 0 3px 3px;
+    }
+
+    .form-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .form-header .icon-wrap {
+      width: 52px; height: 52px;
+      margin: 0 auto 16px;
+      background: var(--accent-glow);
+      border: 1.5px solid rgba(26, 109, 212, 0.18);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      animation: iconPulse 3s ease-in-out infinite;
+    }
+
+    @keyframes iconPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(26, 109, 212, 0.12); }
+      50%      { box-shadow: 0 0 0 10px rgba(26, 109, 212, 0); }
+    }
+
+    .form-header .icon-wrap svg {
+      width: 24px; height: 24px;
+      stroke: var(--accent); fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .form-header h1 {
+      font-size: 21px; font-weight: 700;
+      letter-spacing: -0.3px; color: var(--fg);
+      margin-bottom: 6px;
+    }
+
+    .form-header p {
+      font-size: 13px; color: var(--muted); line-height: 1.5;
+    }
+
+    .field-group {
+      margin-bottom: 20px;
+      animation: fieldIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .field-group:nth-child(1) { animation-delay: 0.08s; }
+    .field-group:nth-child(2) { animation-delay: 0.14s; }
+    .field-group:nth-child(3) { animation-delay: 0.20s; }
+    .field-group:nth-child(4) { animation-delay: 0.26s; }
+
+    @keyframes fieldIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 12px; font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+    }
+
+    .input-wrap { position: relative; }
+
+    .input-wrap .input-icon {
+      position: absolute; left: 14px; top: 50%;
+      transform: translateY(-50%);
+      width: 16px; height: 16px;
+      stroke: var(--muted); fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+      transition: stroke 0.25s ease;
+      pointer-events: none;
+    }
+
+    .field-group input {
+      width: 100%;
+      padding: 13px 14px 13px 42px;
+      background: var(--input-bg);
+      border: 1.5px solid var(--input-border);
+      border-radius: var(--radius);
+      color: var(--fg);
+      font-size: 14px; font-family: inherit;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .field-group input::placeholder {
+      color: #9ba8b8; font-size: 13px;
+    }
+
+    .field-group input:focus {
+      border-color: var(--input-focus);
+      box-shadow: 0 0 0 3px rgba(26, 109, 212, 0.1);
+      background: #fff;
+    }
+
+    .field-group input:focus ~ .input-icon {
+      stroke: var(--accent);
+    }
+
+    .field-error {
+      font-size: 12px; color: var(--danger);
+      margin-top: 6px;
+      display: none; align-items: center; gap: 4px;
+    }
+    .field-error.visible { display: flex; }
+    .field-error svg {
+      width: 13px; height: 13px;
+      stroke: var(--danger); fill: none;
+      stroke-width: 2; flex-shrink: 0;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px 20px;
+      margin-top: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 14px; font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      animation: fieldIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
+    }
+
+    .btn-submit:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 4px 20px rgba(26, 109, 212, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .btn-submit:active {
+      transform: translateY(0) scale(0.985);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .btn-submit svg {
+      width: 16px; height: 16px;
+      stroke: #ffffff; fill: none;
+      stroke-width: 2.5;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2.5px solid rgba(255,255,255,0.25);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .btn-submit.loading .spinner { display: block; }
+    .btn-submit.loading .btn-text { display: none; }
+    .btn-submit.loading .btn-icon { display: none; }
+
+    .toast {
+      position: fixed;
+      bottom: 32px; left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      color: var(--fg);
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-size: 13px; font-family: inherit;
+      box-shadow: 0 8px 32px rgba(26, 39, 64, 0.15);
+      display: flex; align-items: center; gap: 10px;
+      opacity: 0;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+      pointer-events: none;
+      z-index: 100;
+      max-width: 90vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.success { border-left: 3px solid var(--accent); }
+    .toast.error { border-left: 3px solid var(--danger); }
+
+    .toast.success .toast-icon { stroke: var(--accent); }
+    .toast.error .toast-icon { stroke: var(--danger); }
+
+    .toast .toast-icon {
+      width: 18px; height: 18px;
+      fill: none; stroke-width: 2.5;
+      stroke-linecap: round; stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .form-footer {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 11px; color: #9ba8b8;
+      animation: fieldIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
+    }
+
+    @media (max-width: 480px) {
+      .form-card { padding: 32px 22px 28px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="form-card" role="form" aria-label="Registro de licencia">
+
+    <div class="form-header">
+      <div class="icon-wrap" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2l8 4v6c0 5.25-3.5 9.74-8 11-4.5-1.26-8-5.75-8-11V6l8-4z"/>
+          <polyline points="9 12 11 14 15 10"/>
+        </svg>
+      </div>
+      <h1>Registro de Licencia</h1>
+      <p>Completa todos los campos para registrar la licencia</p>
+    </div>
+
+    <form id="licenseForm" novalidate>
+
+      <!-- Campo: Nombre del operador -->
+      <div class="field-group">
+        <label for="operatorName">Nombre del Operador</label>
+        <div class="input-wrap">
+          <svg class="input-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <input type="text" id="operatorName" name="operatorName"
+            placeholder="Ej: Juan Perez Lopez"
+            autocomplete="name" required />
+        </div>
+        <div class="field-error" id="errorName" role="alert">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>El nombre del operador es obligatorio</span>
+        </div>
+      </div>
+
+      <!-- Campo: URL de licencia -->
+      <div class="field-group">
+        <label for="licenseUrl">URL de Licencia</label>
+        <div class="input-wrap">
+          <svg class="input-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <input type="url" id="licenseUrl" name="licenseUrl"
+            placeholder="https://licencia.ejemplo.com/..."
+            autocomplete="url" required />
+        </div>
+        <div class="field-error" id="errorUrl" role="alert">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>Ingresa una URL valida (https://...)</span>
+        </div>
+      </div>
+
+      <!-- Campo: Numero de caja -->
+      <div class="field-group">
+        <label for="boxNumber">Numero de Caja</label>
+        <div class="input-wrap">
+          <svg class="input-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+            <line x1="12" y1="12" x2="12" y2="12.01"/>
+          </svg>
+          <input type="text" id="boxNumber" name="boxNumber"
+            placeholder="Ej: CAJA-001"
+            autocomplete="off" required />
+        </div>
+        <div class="field-error" id="errorBox" role="alert">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>El numero de caja es obligatorio</span>
+        </div>
+      </div>
+
+      <!-- Campo: Placas -->
+      <div class="field-group">
+        <label for="placas">Placas</label>
+        <div class="input-wrap">
+          <svg class="input-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="1" y="6" width="22" height="12" rx="3"/>
+            <line x1="1" y1="10" x2="23" y2="10"/>
+            <line x1="7" y1="6" x2="7" y2="18"/>
+            <line x1="17" y1="6" x2="17" y2="18"/>
+          </svg>
+          <input type="text" id="placas" name="placas"
+            placeholder="Ej: ABC-123-45"
+            autocomplete="off" required />
+        </div>
+        <div class="field-error" id="errorPlacas" role="alert">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>El numero de placas es obligatorio</span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="btnSubmit" aria-label="Registrar datos">
+        <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="22" y1="2" x2="11" y2="13"/>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+        <span class="btn-text">Registrar</span>
+        <div class="spinner"></div>
+      </button>
+    </form>
+
+    <div class="form-footer">Los datos se envian directamente al sistema de registro</div>
+  </main>
+
+  <!-- Toast exito -->
+  <div class="toast success" id="toastSuccess" role="status" aria-live="polite">
+    <svg class="toast-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+      <polyline points="22 4 12 14.01 9 11.01"/>
+    </svg>
+    <span>Licencia registrada correctamente</span>
+  </div>
+
+  <!-- Toast error -->
+  <div class="toast error" id="toastError" role="status" aria-live="polite">
+    <svg class="toast-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="15" y1="9" x2="9" y2="15"/>
+      <line x1="9" y1="9" x2="15" y2="15"/>
+    </svg>
+    <span id="toastErrorMsg">Error al enviar los datos</span>
+  </div>
+
+  <script>
+    /* ═══════════════════════════════════════
+       CONFIGURACION - PEGA TU URL AQUI
+       ═══════════════════════════════════════ */
+    var POWER_AUTOMATE_URL = 'PON_AQUI_TU_URL_DE_POWER_AUTOMATE';
+    /* ═══════════════════════════════════════ */
+
+    var form = document.getElementById('licenseForm');
+    var inputName = document.getElementById('operatorName');
+    var inputUrl = document.getElementById('licenseUrl');
+    var inputBox = document.getElementById('boxNumber');
+    var inputPlacas = document.getElementById('placas');
+    var errorName = document.getElementById('errorName');
+    var errorUrl = document.getElementById('errorUrl');
+    var errorBox = document.getElementById('errorBox');
+    var errorPlacas = document.getElementById('errorPlacas');
+    var btnSubmit = document.getElementById('btnSubmit');
+    var toastSuccess = document.getElementById('toastSuccess');
+    var toastError = document.getElementById('toastError');
+    var toastErrorMsg = document.getElementById('toastErrorMsg');
+
+    /* Validar URL */
+    function isValidUrl(str) {
+      try {
+        var u = new URL(str);
+        return u.protocol === 'http:' || u.protocol === 'https:';
+      } catch (e) { return false; }
+    }
+
+    function showError(el) { el.classList.add('visible'); }
+    function hideError(el) { el.classList.remove('visible'); }
+
+    inputName.addEventListener('input', function () { hideError(errorName); });
+    inputUrl.addEventListener('input', function () { hideError(errorUrl); });
+    inputBox.addEventListener('input', function () { hideError(errorBox); });
+    inputPlacas.addEventListener('input', function () { hideError(errorPlacas); });
+
+    function showToast(toastEl, duration) {
+      duration = duration || 3000;
+      toastEl.classList.add('show');
+      setTimeout(function () { toastEl.classList.remove('show'); }, duration);
+    }
+
+    function setLoading(loading) {
+      if (loading) {
+        btnSubmit.disabled = true;
+        btnSubmit.classList.add('loading');
+      } else {
+        btnSubmit.disabled = false;
+        btnSubmit.classList.remove('loading');
+      }
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      var nameVal = inputName.value.trim();
+      var urlVal = inputUrl.value.trim();
+      var boxVal = inputBox.value.trim();
+      var placasVal = inputPlacas.value.trim();
+      var valid = true;
+
+      /* Validar nombre */
+      if (!nameVal) {
+        showError(errorName);
+        valid = false;
+      } else { hideError(errorName); }
+
+      /* Validar URL */
+      if (!urlVal || !isValidUrl(urlVal)) {
+        showError(errorUrl);
+        valid = false;
+      } else { hideError(errorUrl); }
+
+      /* Validar caja */
+      if (!boxVal) {
+        showError(errorBox);
+        valid = false;
+      } else { hideError(errorBox); }
+
+      /* Validar placas */
+      if (!placasVal) {
+        showError(errorPlacas);
+        valid = false;
+      } else { hideError(errorPlacas); }
+
+      if (!valid) return;
+
+      setLoading(true);
+
+      fetch(POWER_AUTOMATE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          operatorName: nameVal,
+          licenseUrl: urlVal,
+          boxNumber: boxVal,
+          placas: placasVal
+        })
+      })
+      .then(function (response) {
+        if (response.ok) {
+          form.reset();
+          showToast(toastSuccess, 3500);
+        } else {
+          throw new Error('Respuesta del servidor: ' + response.status);
+        }
+      })
+      .catch(function (err) {
+        toastErrorMsg.textContent = 'Error al enviar: ' + err.message;
+        showToast(toastError, 4000);
+      })
+      .finally(function () {
+        setLoading(false);
+      });
+    });
+  </script>
+
+</body>
+</html>
